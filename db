@@ -1,0 +1,80 @@
+// 2. DATABASE CONTEXT (Data/ApplicationDbContext.cs)
+// ===============================================
+using Microsoft.EntityFrameworkCore;
+using AlmaFashion.Models;
+
+namespace AlmaFashion.Data
+{
+    public class ApplicationDbContext : DbContext
+    {
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+            : base(options)
+        {
+        }
+        
+        public DbSet<User> Users { get; set; }
+        public DbSet<Product> Products { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderItem> OrderItems { get; set; }
+        public DbSet<WishlistItem> WishlistItems { get; set; }
+        
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            
+            // Configure relationships
+            modelBuilder.Entity<User>()
+                .HasIndex(u => u.Email)
+                .IsUnique();
+            
+            // Seed initial data
+            SeedData(modelBuilder);
+        }
+        
+        private void SeedData(ModelBuilder modelBuilder)
+        {
+            // Seed admin user (password: admin123)
+            modelBuilder.Entity<User>().HasData(
+                new User
+                {
+                    UserId = 1,
+                    Name = "Admin",
+                    Email = "admin@alma.com",
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("admin123"),
+                    IsAdmin = true,
+                    CreatedAt = DateTime.Now
+                }
+            );
+            
+            // Seed products
+            var products = new[]
+            {
+                // Fall Collection
+                new Product { ProductId = 1, Name = "Cozy Knit Sweater", Description = "Perfect for chilly autumn days", Price = 89, Season = "Fall", ImageUrl = "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=400&h=400&fit=crop", StockQuantity = 50 },
+                new Product { ProductId = 2, Name = "Autumn Midi Dress", Description = "Flowing and feminine", Price = 125, Season = "Fall", ImageUrl = "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400&h=400&fit=crop", StockQuantity = 30 },
+                new Product { ProductId = 3, Name = "Plaid Blazer", Description = "Classic autumn statement piece", Price = 159, Season = "Fall", ImageUrl = "https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=400&h=400&fit=crop", StockQuantity = 25 },
+                new Product { ProductId = 4, Name = "Velvet Pants", Description = "Luxurious comfort", Price = 95, Season = "Fall", ImageUrl = "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=400&h=400&fit=crop", StockQuantity = 40 },
+                new Product { ProductId = 5, Name = "Cashmere Cardigan", Description = "Ultimate softness", Price = 189, Season = "Fall", ImageUrl = "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=400&h=400&fit=crop", StockQuantity = 20 },
+                new Product { ProductId = 6, Name = "Wool Coat", Description = "Elegant outerwear", Price = 245, Season = "Fall", ImageUrl = "https://images.unsplash.com/photo-1539533113208-f6df8cc8b543?w=400&h=400&fit=crop", StockQuantity = 15 },
+                
+                // Winter Collection
+                new Product { ProductId = 7, Name = "Puffer Jacket", Description = "Stay warm in style", Price = 199, Season = "Winter", ImageUrl = "https://images.unsplash.com/photo-1548883354-7622d03aca27?w=400&h=400&fit=crop", StockQuantity = 35 },
+                new Product { ProductId = 8, Name = "Turtleneck Set", Description = "Cozy layering essential", Price = 115, Season = "Winter", ImageUrl = "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=400&h=400&fit=crop", StockQuantity = 45 },
+                new Product { ProductId = 9, Name = "Faux Fur Coat", Description = "Luxurious elegance", Price = 289, Season = "Winter", ImageUrl = "https://images.unsplash.com/photo-1580657018950-c7f7d6a6d990?w=400&h=400&fit=crop", StockQuantity = 10 },
+                new Product { ProductId = 10, Name = "Thermal Leggings", Description = "Comfortable warmth", Price = 65, Season = "Winter", ImageUrl = "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=400&h=400&fit=crop", StockQuantity = 60 },
+                new Product { ProductId = 11, Name = "Wool Scarf Set", Description = "Complete your winter look", Price = 45, Season = "Winter", ImageUrl = "https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?w=400&h=400&fit=crop", StockQuantity = 75 },
+                new Product { ProductId = 12, Name = "Winter Boots Style", Description = "Stylish and practical", Price = 155, Season = "Winter", ImageUrl = "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400&h=400&fit=crop", StockQuantity = 28 },
+                
+                // Summer Collection
+                new Product { ProductId = 13, Name = "Linen Dress", Description = "Light and breezy", Price = 95, Season = "Summer", ImageUrl = "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=400&h=400&fit=crop", StockQuantity = 42 },
+                new Product { ProductId = 14, Name = "Flowy Maxi Skirt", Description = "Elegant and comfortable", Price = 78, Season = "Summer", ImageUrl = "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=400&h=400&fit=crop", StockQuantity = 38 },
+                new Product { ProductId = 15, Name = "Cotton Crop Top", Description = "Summer essential", Price = 45, Season = "Summer", ImageUrl = "https://images.unsplash.com/photo-1594223274512-ad4803739b7c?w=400&h=400&fit=crop", StockQuantity = 55 },
+                new Product { ProductId = 16, Name = "Beach Cover Up", Description = "Perfect for the shore", Price = 55, Season = "Summer", ImageUrl = "https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?w=400&h=400&fit=crop", StockQuantity = 33 },
+                new Product { ProductId = 17, Name = "Sun Hat Collection", Description = "Stylish sun protection", Price = 35, Season = "Summer", ImageUrl = "https://images.unsplash.com/photo-1521119989659-a83eee488004?w=400&h=400&fit=crop", StockQuantity = 48 },
+                new Product { ProductId = 18, Name = "Breezy Jumpsuit", Description = "One-piece wonder", Price = 125, Season = "Summer", ImageUrl = "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=400&h=400&fit=crop", StockQuantity = 22 }
+            };
+            
+            modelBuilder.Entity<Product>().HasData(products);
+        }
+    }
+}

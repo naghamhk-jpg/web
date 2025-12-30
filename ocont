@@ -1,0 +1,165 @@
+// 6. ORDERS CONTROLLER (Controllers/OrdersController.cs)
+// ===============================================
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using AlmaFashion.Data;
+using AlmaFashion.Models;
+using AlmaFashion.Models.DTOs;
+
+namespace AlmaFashion.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class OrdersController : ControllerBase
+    {
+        private readonly ApplicationDbContext _context;
+        
+        public OrdersController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+        
+        // GET: api/Orders (User's orders)
+        [HttpGet]
+        public async Task<IActionResult> GetUserOrders()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            
+            if (userId == null)
+                return Unauthorized();
+            
+            var orders = await _context.Orders
+                .Where(o => o.UserId == userId.Value)
+                .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.Product)
+                .Select(o => new OrderDto
+                {
+                    OrderId = o.OrderId,
+                    TotalAmount = o.TotalAmount,
+                    Status = o.Status,
+                    OrderDate = o.OrderDate,
+                    Items = o.OrderItems.Select(oi => new OrderItemDetailDto
+                    {
+                        ProductName = oi.Product.Name,
+                        Quantity = oi.Quantity,
+                        Price = oi.Price
+                    }).ToList()
+                })
+                .OrderByDescending(o => o.OrderDate)
+                .ToListAsync();
+            
+            return Ok(orders);
+        }
+        
+        // POST: api/Orders
+        [HttpPost]
+        public async Task<IActionResult> CreateOrder([FromBody] CreateOrderDto orderDto)
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            
+            if (userId == null)
+                return Unauthorized();
+            
+            if (!ModelState.IsValid || orderDto.Items == null || !orderDto.Items.Any())
+                return BadRequest("Order must contain at least one item");
+            
+            decimal totalAmount = 0;
+            var orderItems = new List<OrderItem>();
+            
+            foreach (var item in orderDto.Items)
+            {
+                var product = await _context.Products.FindAsync(item.ProductId);
+                
+                if (product == null)
+                    return BadRequest($"Product with ID {item.ProductId} not found");
+                
+                if (product.StockQuantity < item.Quantity)
+                    return BadRequest($"Insufficient stock for {product.Name}");
+                
+                totalAmount += product.Price * item.Quantity;
+                
+                orderItems.Add(new OrderItem
+                {
+                    ProductId = item.ProductId,
+                    Quantity = item.Quantity,
+                    Price = product.Price
+                });
+                
+                // Update stock
+                product.StockQuantity -= item.Quantity;
+            }
+            
+            var order = new Order
+            {
+                UserId = userId.Value,
+                TotalAmount = totalAmount,
+                Status = "Processing",
+                OrderItems = orderItems
+            };
+            
+            _context.Orders.Add(order);
+            await _context.SaveChangesAsync();
+            
+            return Ok(new { message = "Order created successfully", orderId = order.OrderId });
+        }
+        
+        // GET: api/Orders/Admin (Admin only - all orders)
+        [HttpGet("Admin")]
+        public async Task<IActionResult> GetAllOrders()
+        {
+            var isAdmin = HttpContext.Session.GetString("IsAdmin");
+            
+            if (isAdmin != "True")
+                return Forbid();
+            
+            var orders = await _context.Orders
+                .Include(o => o.User)
+                .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.Product)
+                .Select(o => new
+                {
+                    o.OrderId,
+                    CustomerName = o.User.Name,
+                    CustomerEmail = o.User.Email,
+                    o.TotalAmount,
+                    o.Status,
+                    o.OrderDate,
+                    Items = o.OrderItems.Select(oi => new
+                    {
+                        oi.Product.Name,
+                        oi.Quantity,
+                        oi.Price
+                    }).ToList()
+                })
+                .OrderByDescending(o => o.OrderDate)
+                .ToListAsync();
+            
+            return Ok(orders);
+        }
+        
+        // PUT: api/Orders/5/Status
+        [HttpPut("{id}/Status")]
+        public async Task<IActionResult> UpdateOrderStatus(int id, [FromBody] string status)
+        {
+            var isAdmin = HttpContext.Session.GetString("IsAdmin");
+            
+            if (isAdmin != "True")
+                return Forbid();
+            
+            var order = await _context.Orders.FindAsync(id);
+            
+            if (order == null)
+                return NotFound();
+            
+            var validStatuses = new[] { "Processing", "Shipped", "Delivered" };
+            if (!validStatuses.Contains(status))
+                return BadRequest("Invalid status");
+            
+            order.Status = status;
+            await _context.SaveChangesAsync();
+            
+            return Ok(new { message = "Order status updated successfully" });
+        }
+    }
+}
+

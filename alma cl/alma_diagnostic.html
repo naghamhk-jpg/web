@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALMA Diagnostic Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fdf2f8 0%, #ffffff 100%);
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #ec4899;
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #fdf2f8;
+            border-radius: 10px;
+            border-left: 4px solid #ec4899;
+        }
+        .test-item {
+            margin: 15px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .success {
+            background: #10b981;
+            color: white;
+        }
+        .error {
+            background: #ef4444;
+            color: white;
+        }
+        .pending {
+            background: #f59e0b;
+            color: white;
+        }
+        button {
+            background: #ec4899;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #db2777;
+        }
+        .log-box {
+            background: #1f2937;
+            color: #10b981;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        .log-error {
+            color: #ef4444;
+        }
+        .log-success {
+            color: #10b981;
+        }
+        .log-info {
+            color: #60a5fa;
+        }
+        input {
+            padding: 10px;
+            border: 2px solid #ec4899;
+            border-radius: 5px;
+            margin: 5px;
+            width: calc(50% - 15px);
+        }
+        .info-box {
+            background: #dbeafe;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #3b82f6;
+        }
+        pre {
+            background: #f3f4f6;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 ALMA System Diagnostic Tool</h1>
+        <p>This will help us figure out exactly what's not working.</p>
+
+        <!-- API Configuration -->
+        <div class="test-section">
+            <h2>⚙️ Configuration</h2>
+            <div class="test-item">
+                <strong>API Base URL:</strong>
+                <input type="text" id="apiUrl" value="https://localhost:5001/api" style="width: 70%;">
+                <button onclick="updateApiUrl()">Update</button>
+            </div>
+        </div>
+
+        <!-- Test 1: Backend Connectivity -->
+        <div class="test-section">
+            <h2>Test 1: Backend Connectivity</h2>
+            <div class="test-item">
+                <strong>Backend Status:</strong>
+                <span id="backendStatus" class="status pending">NOT TESTED</span>
+                <button onclick="testBackend()">Test Backend</button>
+            </div>
+            <div id="backendLog" class="log-box" style="display:none;"></div>
+        </div>
+
+        <!-- Test 2: Database & Products -->
+        <div class="test-section">
+            <h2>Test 2: Database & Products</h2>
+            <div class="test-item">
+                <strong>Products API:</strong>
+                <span id="productsStatus" class="status pending">NOT TESTED</span>
+                <button onclick="testProducts()">Test Products</button>
+            </div>
+            <div id="productsLog" class="log-box" style="display:none;"></div>
+        </div>
+
+        <!-- Test 3: Admin Login -->
+        <div class="test-section">
+            <h2>Test 3: Admin Login</h2>
+            <div class="test-item">
+                <strong>Admin Login:</strong>
+                <span id="loginStatus" class="status pending">NOT TESTED</span>
+                <button onclick="testAdminLogin()">Test Admin Login</button>
+            </div>
+            <div class="info-box">
+                <strong>Default Admin Credentials:</strong><br>
+                Email: admin@alma.com<br>
+                Password: admin123
+            </div>
+            <div id="loginLog" class="log-box" style="display:none;"></div>
+        </div>
+
+        <!-- Test 4: Custom Login -->
+        <div class="test-section">
+            <h2>Test 4: Custom Login Test</h2>
+            <div class="test-item">
+                <input type="email" id="testEmail" placeholder="Email" value="admin@alma.com">
+                <input type="password" id="testPassword" placeholder="Password" value="admin123">
+                <button onclick="testCustomLogin()">Try Login</button>
+                <span id="customLoginStatus" class="status pending">NOT TESTED</span>
+            </div>
+            <div id="customLoginLog" class="log-box" style="display:none;"></div>
+        </div>
+
+        <!-- Test 5: CORS Check -->
+        <div class="test-section">
+            <h2>Test 5: CORS Configuration</h2>
+            <div class="test-item">
+                <strong>CORS Status:</strong>
+                <span id="corsStatus" class="status pending">NOT TESTED</span>
+                <button onclick="testCORS()">Test CORS</button>
+            </div>
+            <div id="corsLog" class="log-box" style="display:none;"></div>
+        </div>
+
+        <!-- Run All Tests -->
+        <div style="text-align: center; margin-top: 30px;">
+            <button onclick="runAllTests()" style="background: #10b981; font-size: 18px; padding: 15px 40px;">
+                🚀 RUN ALL TESTS
+            </button>
+        </div>
+
+        <!-- Instructions -->
+        <div class="info-box" style="margin-top: 30px;">
+            <h3>📋 Before Running Tests:</h3>
+            <ol>
+                <li>Make sure your backend is running: <code>dotnet run</code></li>
+                <li>Backend should be at: <code>https://localhost:5001</code></li>
+                <li>Open browser console (F12) to see detailed logs</li>
+                <li>Click "RUN ALL TESTS" button above</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        let API_BASE_URL = 'https://localhost:5001/api';
+
+        function updateApiUrl() {
+            API_BASE_URL = document.getElementById('apiUrl').value;
+            log('info', '✅ API URL updated to: ' + API_BASE_URL);
+        }
+
+        function log(type, message, boxId = null) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logClass = type === 'error' ? 'log-error' : type === 'success' ? 'log-success' : 'log-info';
+            const logMessage = `<div class="${logClass}">[${timestamp}] ${message}</div>`;
+            
+            console.log(`[${type.toUpperCase()}]`, message);
+            
+            if (boxId) {
+                const box = document.getElementById(boxId);
+                box.style.display = 'block';
+                box.innerHTML += logMessage;
+                box.scrollTop = box.scrollHeight;
+            }
+        }
+
+        function setStatus(id, status, text) {
+            const element = document.getElementById(id);
+            element.className = `status ${status}`;
+            element.textContent = text;
+        }
+
+        async function testBackend() {
+            setStatus('backendStatus', 'pending', 'TESTING...');
+            document.getElementById('backendLog').innerHTML = '';
+            
+            log('info', '🔍 Testing backend connectivity...', 'backendLog');
+            log('info', `URL: ${API_BASE_URL}`, 'backendLog');
+
+            try {
+                // Test if backend is reachable
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+                const response = await fetch(`${API_BASE_URL}/Products`, {
+                    signal: controller.signal
+                });
+                
+                clearTimeout(timeoutId);
+
+                if (response.ok) {
+                    log('success', '✅ Backend is ONLINE!', 'backendLog');
+                    log('success', `Status: ${response.status} ${response.statusText}`, 'backendLog');
+                    setStatus('backendStatus', 'success', '✅ ONLINE');
+                    return true;
+                } else {
+                    log('error', `❌ Backend responded with error: ${response.status}`, 'backendLog');
+                    setStatus('backendStatus', 'error', '❌ ERROR');
+                    return false;
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    log('error', '❌ Connection timeout - backend not responding', 'backendLog');
+                } else {
+                    log('error', `❌ Cannot connect to backend: ${error.message}`, 'backendLog');
+                }
+                log('error', '💡 Make sure backend is running: dotnet run', 'backendLog');
+                log('error', `💡 Check if URL is correct: ${API_BASE_URL}`, 'backendLog');
+                setStatus('backendStatus', 'error', '❌ OFFLINE');
+                return false;
+            }
+        }
+
+        async function testProducts() {
+            setStatus('productsStatus', 'pending', 'TESTING...');
+            document.getElementById('productsLog').innerHTML = '';
+            
+            log('info', '🔍 Testing products API...', 'productsLog');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/Products`);
+                const data = await response.json();
+
+                if (response.ok && Array.isArray(data)) {
+                    log('success', `✅ Products API working! Found ${data.length} products`, 'productsLog');
+                    
+                    if (data.length > 0) {
+                        log('info', `📦 Sample product: ${data[0].name} - $${data[0].price}`, 'productsLog');
+                        log('success', '✅ Database has seed data', 'productsLog');
+                    } else {
+                        log('error', '⚠️ No products in database', 'productsLog');
+                        log('info', '💡 Run alma_database.sql to add seed data', 'productsLog');
+                    }
+                    
+                    setStatus('productsStatus', 'success', `✅ OK (${data.length} products)`);
+                    return true;
+                } else {
+                    log('error', '❌ Products API returned invalid data', 'productsLog');
+                    setStatus('productsStatus', 'error', '❌ ERROR');
+                    return false;
+                }
+            } catch (error) {
+                log('error', `❌ Products API failed: ${error.message}`, 'productsLog');
+                setStatus('productsStatus', 'error', '❌ FAILED');
+                return false;
+            }
+        }
+
+        async function testAdminLogin() {
+            setStatus('loginStatus', 'pending', 'TESTING...');
+            document.getElementById('loginLog').innerHTML = '';
+            
+            log('info', '🔍 Testing admin login...', 'loginLog');
+            log('info', 'Email: admin@alma.com', 'loginLog');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/Auth/Login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        email: 'admin@alma.com',
+                        password: 'admin123'
+                    })
+                });
+
+                const data = await response.json();
+                log('info', `Response status: ${response.status}`, 'loginLog');
+                log('info', `Response data: ${JSON.stringify(data, null, 2)}`, 'loginLog');
+
+                if (response.ok) {
+                    log('success', '✅ Login successful!', 'loginLog');
+                    log('success', `User: ${data.name}`, 'loginLog');
+                    log('success', `Admin: ${data.isAdmin}`, 'loginLog');
+                    setStatus('loginStatus', 'success', '✅ SUCCESS');
+                    return true;
+                } else {
+                    log('error', `❌ Login failed: ${data.message || 'Unknown error'}`, 'loginLog');
+                    
+                    if (response.status === 401) {
+                        log('error', '💡 Admin user not in database', 'loginLog');
+                        log('error', '💡 Run this SQL:', 'loginLog');
+                        log('info', "INSERT INTO Users (Name, Email, PasswordHash, IsAdmin) VALUES ('Admin', 'admin@alma.com', '$2a$11$hash', 1)", 'loginLog');
+                    }
+                    
+                    setStatus('loginStatus', 'error', '❌ FAILED');
+                    return false;
+                }
+            } catch (error) {
+                log('error', `❌ Login request failed: ${error.message}`, 'loginLog');
+                setStatus('loginStatus', 'error', '❌ ERROR');
+                return false;
+            }
+        }
+
+        async function testCustomLogin() {
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            
+            setStatus('customLoginStatus', 'pending', 'TESTING...');
+            document.getElementById('customLoginLog').innerHTML = '';
+            
+            log('info', `🔍 Testing login with ${email}...`, 'customLoginLog');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/Auth/Login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    log('success', '✅ Login successful!', 'customLoginLog');
+                    log('success', `Welcome, ${data.name}!`, 'customLoginLog');
+                    log('success', `Admin: ${data.isAdmin}`, 'customLoginLog');
+                    log('success', `User ID: ${data.userId}`, 'customLoginLog');
+                    setStatus('customLoginStatus', 'success', '✅ SUCCESS');
+                } else {
+                    log('error', `❌ Login failed: ${data.message}`, 'customLoginLog');
+                    setStatus('customLoginStatus', 'error', '❌ FAILED');
+                }
+            } catch (error) {
+                log('error', `❌ Error: ${error.message}`, 'customLoginLog');
+                setStatus('customLoginStatus', 'error', '❌ ERROR');
+            }
+        }
+
+        async function testCORS() {
+            setStatus('corsStatus', 'pending', 'TESTING...');
+            document.getElementById('corsLog').innerHTML = '';
+            
+            log('info', '🔍 Testing CORS configuration...', 'corsLog');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/Products`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    log('success', '✅ CORS is configured correctly!', 'corsLog');
+                    log('success', 'Credentials are being sent properly', 'corsLog');
+                    setStatus('corsStatus', 'success', '✅ OK');
+                } else {
+                    log('error', `⚠️ Response status: ${response.status}`, 'corsLog');
+                    setStatus('corsStatus', 'error', '⚠️ CHECK');
+                }
+            } catch (error) {
+                if (error.message.includes('CORS')) {
+                    log('error', '❌ CORS ERROR DETECTED!', 'corsLog');
+                    log('error', 'Add this to Program.cs:', 'corsLog');
+                    log('info', 'app.UseCors("AllowFrontend");', 'corsLog');
+                    log('info', '// Must be BEFORE app.UseAuthorization()', 'corsLog');
+                    setStatus('corsStatus', 'error', '❌ ERROR');
+                } else {
+                    log('error', `❌ Error: ${error.message}`, 'corsLog');
+                    setStatus('corsStatus', 'error', '❌ ERROR');
+                }
+            }
+        }
+
+        async function runAllTests() {
+            log('info', '🚀 Starting all tests...');
+            
+            const test1 = await testBackend();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            if (test1) {
+                await testProducts();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                await testCORS();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                await testAdminLogin();
+            } else {
+                alert('❌ Backend is offline! Please start your backend first:\n\ncd AlmaFashion\ndotnet run');
+            }
+        }
+
+        // Auto-test on load
+        window.onload = function() {
+            setTimeout(() => {
+                log('info', '👋 Diagnostic tool loaded. Click "RUN ALL TESTS" to start.');
+            }, 500);
+        };
+    </script>
+</body>
+</html>

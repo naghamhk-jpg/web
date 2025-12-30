@@ -1,0 +1,188 @@
+<link rel="stylesheet" href="alma_css copy.css">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALMA - Modern Feminine Fashion</title>
+    <link rel="stylesheet" href="alma_css copy.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-wrapper">
+                <div class="logo">ALMA</div>
+                <div class="nav-links">
+                    <a href="#home" class="nav-link active">Home</a>
+                    <a href="#collections" class="nav-link">Collections</a>
+                    <a href="#about" class="nav-link">About</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn-secondary" onclick="showLogin()">Login</button>
+                    <button class="btn-primary" onclick="showSignup()">Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">Welcome to Your <span class="gradient-text">Feminine Era</span></h1>
+                <p class="hero-subtitle">Discover curated collections that celebrate your unique style</p>
+                <button class="btn-large" onclick="scrollToCollections()">Explore Collections</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Collections Section -->
+    <section id="collections" class="collections">
+        <div class="container">
+            <h2 class="section-title">Seasonal Collections</h2>
+            <div class="collections-grid">
+                <div class="collection-card" onclick="showCollection('fall')">
+                    <div class="collection-image fall-bg"></div>
+                    <div class="collection-info">
+                        <h3>Fall Collection</h3>
+                        <p>Cozy elegance meets autumn vibes</p>
+                    </div>
+                </div>
+                <div class="collection-card" onclick="showCollection('winter')">
+                    <div class="collection-image winter-bg"></div>
+                    <div class="collection-info">
+                        <h3>Winter Collection</h3>
+                        <p>Luxurious warmth & style</p>
+                    </div>
+                </div>
+                <div class="collection-card" onclick="showCollection('summer')">
+                    <div class="collection-image summer-bg"></div>
+                    <div class="collection-info">
+                        <h3>Summer Collection</h3>
+                        <p>Breezy & effortlessly chic</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('loginModal')">&times;</span>
+            <h2>Welcome Back</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn-primary btn-full">Login</button>
+            </form>
+            <p class="modal-footer">Don't have an account? <a href="#" onclick="switchToSignup()">Sign up</a></p>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('signupModal')">&times;</span>
+            <h2>Join ALMA</h2>
+            <form onsubmit="handleSignup(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signupName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="signupEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPassword" required>
+                </div>
+                <button type="submit" class="btn-primary btn-full">Sign Up</button>
+            </form>
+            <p class="modal-footer">Already have an account? <a href="#" onclick="switchToLogin()">Login</a></p>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="dashboard hidden">
+        <div class="dashboard-header">
+            <h1>Admin Dashboard</h1>
+            <button class="btn-secondary" onclick="logout()">Logout</button>
+        </div>
+        <div class="dashboard-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Products</h3>
+                    <p class="stat-number">248</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Users</h3>
+                    <p class="stat-number">1,524</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Orders Today</h3>
+                    <p class="stat-number">42</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Revenue</h3>
+                    <p class="stat-number">$12,450</p>
+                </div>
+            </div>
+            <div class="admin-actions">
+                <button class="btn-primary" onclick="showAddProduct()">Add New Product</button>
+                <button class="btn-secondary" onclick="showManageUsers()">Manage Users</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="userDashboard" class="dashboard hidden">
+        <div class="dashboard-header">
+            <h1>My Dashboard</h1>
+            <button class="btn-secondary" onclick="logout()">Logout</button>
+        </div>
+        <div class="dashboard-content">
+            <div class="user-info">
+                <h2>Welcome, <span id="userName"></span>!</h2>
+            </div>
+            <div class="user-sections">
+                <div class="user-section">
+                    <h3>My Orders</h3>
+                    <p>You have 3 orders in progress</p>
+                    <button class="btn-primary">View Orders</button>
+                </div>
+                <div class="user-section">
+                    <h3>Wishlist</h3>
+                    <p>8 items saved for later</p>
+                    <button class="btn-primary">View Wishlist</button>
+                </div>
+                <div class="user-section">
+                    <h3>Account Settings</h3>
+                    <p>Manage your profile</p>
+                    <button class="btn-primary">Edit Profile</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Collection View -->
+    <div id="collectionView" class="collection-view hidden">
+        <div class="collection-header">
+            <button class="btn-back" onclick="closeCollection()">&larr; Back</button>
+            <h1 id="collectionTitle"></h1>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

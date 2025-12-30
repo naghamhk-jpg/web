@@ -1,0 +1,433 @@
+// ===============================================
+// appsettings.json - Main Configuration
+// ===============================================
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=AlmaFashionDB;Trusted_Connection=True;MultipleActiveResultSets=true"
+  },
+  "JwtSettings": {
+    "SecretKey": "YourSuperSecretKeyHere-ChangeInProduction-MinimumLength32Characters",
+    "Issuer": "AlmaFashion",
+    "Audience": "AlmaFashionUsers",
+    "ExpiryInHours": 24
+  },
+  "SessionSettings": {
+    "IdleTimeoutInMinutes": 120,
+    "CookieName": "AlmaSession"
+  },
+  "EmailSettings": {
+    "SmtpServer": "smtp.gmail.com",
+    "SmtpPort": 587,
+    "SenderEmail": "noreply@alma.com",
+    "SenderName": "ALMA Fashion",
+    "EnableSsl": true
+  },
+  "AppSettings": {
+    "SiteName": "ALMA Fashion",
+    "SupportEmail": "info@alma.com",
+    "SupportPhone": "01030190140",
+    "MaxCartItems": 50,
+    "MaxWishlistItems": 100,
+    "LowStockThreshold": 10
+  }
+}
+
+// ===============================================
+// appsettings.Development.json
+// ===============================================
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Debug",
+      "Microsoft.AspNetCore": "Information"
+    }
+  },
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=AlmaFashionDB_Dev;Trusted_Connection=True;MultipleActiveResultSets=true"
+  },
+  "DetailedErrors": true,
+  "EnableSwagger": true
+}
+
+// ===============================================
+// appsettings.Production.json
+// ===============================================
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Warning",
+      "Microsoft.AspNetCore": "Error"
+    }
+  },
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=YOUR_PRODUCTION_SERVER;Database=AlmaFashionDB;User Id=YOUR_USER;Password=YOUR_PASSWORD;Encrypt=True;TrustServerCertificate=False;"
+  },
+  "DetailedErrors": false,
+  "EnableSwagger": false
+}
+
+// ===============================================
+// .csproj File - Project Configuration
+// ===============================================
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>AlmaFashion</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Entity Framework Core -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="6.0.25" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="6.0.25" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="6.0.25">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    
+    <!-- BCrypt for Password Hashing -->
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+    
+    <!-- Swagger for API Documentation -->
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+    
+    <!-- Session Extensions -->
+    <PackageReference Include="Microsoft.AspNetCore.Session" Version="2.2.0" />
+    
+    <!-- JSON Serialization -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    
+    <!-- Logging -->
+    <PackageReference Include="Serilog.AspNetCore" Version="7.0.0" />
+  </ItemGroup>
+
+</Project>
+
+// ===============================================
+// README.md - Quick Setup Guide
+// ===============================================
+
+# ALMA Fashion - Setup Instructions
+
+## Quick Start Guide
+
+### Prerequisites
+1. Visual Studio 2022 or VS Code
+2. .NET 6.0 SDK or later
+3. SQL Server 2019+ (or SQL Server Express)
+4. Node.js (for frontend tools - optional)
+
+### Backend Setup (ASP.NET Core API)
+
+#### Step 1: Clone/Download Project
+```bash
+git clone <repository-url>
+cd AlmaFashion
+```
+
+#### Step 2: Restore NuGet Packages
+```bash
+dotnet restore
+```
+
+#### Step 3: Configure Database Connection
+Edit `appsettings.json` and update the connection string:
+```json
+"ConnectionStrings": {
+  "DefaultConnection": "Server=YOUR_SERVER;Database=AlmaFashionDB;Trusted_Connection=True;"
+}
+```
+
+For SQL Server Express:
+```json
+"DefaultConnection": "Server=.\\SQLEXPRESS;Database=AlmaFashionDB;Trusted_Connection=True;"
+```
+
+#### Step 4: Create Database & Run Migrations
+```bash
+# Method 1: Using Entity Framework Migrations
+dotnet ef database update
+
+# Method 2: Using SQL Script
+# Open alma_database.sql in SQL Server Management Studio
+# Execute all commands to create database and tables
+```
+
+#### Step 5: Run the API
+```bash
+dotnet run
+```
+
+API will be available at: `https://localhost:5001` and `http://localhost:5000`
+
+#### Step 6: Test API with Swagger
+Navigate to: `https://localhost:5001/swagger`
+
+### Frontend Setup (HTML/CSS/JavaScript)
+
+#### Step 1: Update API URL
+Edit `alma_js_updated.js` and update the API base URL:
+```javascript
+const API_BASE_URL = 'https://localhost:5001/api';
+```
+
+For production:
+```javascript
+const API_BASE_URL = 'https://your-domain.com/api';
+```
+
+#### Step 2: Deploy Frontend Files
+Place all HTML, CSS, and JavaScript files in your web server directory:
+- index.html
+- collections.html
+- fall.html, winter.html, summer.html
+- about.html
+- login.html
+- user.html, admin.html
+- alma_css copy.css
+- alma_js_updated.js
+
+#### Step 3: Configure CORS (if needed)
+In `Program.cs`, ensure CORS is configured:
+```csharp
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll",
+        builder => builder
+            .WithOrigins("http://localhost", "https://localhost", "https://your-domain.com")
+            .AllowAnyMethod()
+            .AllowAnyHeader()
+            .AllowCredentials());
+});
+```
+
+### Default Admin Account
+- **Email**: admin@alma.com
+- **Password**: admin123
+
+### Testing the Application
+
+#### 1. Test Authentication
+- Navigate to login.html
+- Try logging in with admin credentials
+- Register a new user account
+
+#### 2. Test Product Browsing
+- Go to collections.html
+- Click on Fall/Winter/Summer collections
+- Verify products display correctly
+
+#### 3. Test Shopping Features
+- Add products to cart
+- Add products to wishlist
+- Place an order
+
+#### 4. Test Admin Features
+- Login as admin
+- View all orders
+- Update order status
+
+### Common Issues & Solutions
+
+#### Issue: Database Connection Failed
+**Solution**: 
+- Verify SQL Server is running
+- Check connection string in appsettings.json
+- Ensure SQL Server authentication is configured
+
+#### Issue: CORS Errors
+**Solution**:
+- Add your frontend domain to CORS policy
+- Ensure `AllowCredentials()` is enabled
+- Check browser console for specific CORS errors
+
+#### Issue: Session Not Persisting
+**Solution**:
+- Verify session middleware is added in Program.cs
+- Check that `credentials: 'include'` is in all fetch calls
+- Ensure cookies are enabled in browser
+
+#### Issue: BCrypt Not Hashing Correctly
+**Solution**:
+- Verify BCrypt.Net-Next package is installed
+- Check that work factor is set appropriately (11 is default)
+
+### Database Backup & Restore
+
+#### Backup
+```sql
+BACKUP DATABASE AlmaFashionDB 
+TO DISK = 'C:\Backup\AlmaFashion.bak'
+```
+
+#### Restore
+```sql
+RESTORE DATABASE AlmaFashionDB 
+FROM DISK = 'C:\Backup\AlmaFashion.bak'
+```
+
+### Performance Optimization
+
+#### Enable Response Caching
+```csharp
+builder.Services.AddResponseCaching();
+app.UseResponseCaching();
+```
+
+#### Enable Response Compression
+```csharp
+builder.Services.AddResponseCompression();
+app.UseResponseCompression();
+```
+
+#### Database Indexing
+Indexes are already created in the schema. Monitor query performance with:
+```sql
+SELECT * FROM sys.dm_db_index_usage_stats
+WHERE database_id = DB_ID('AlmaFashionDB')
+```
+
+### Monitoring & Logging
+
+#### View Application Logs
+Logs are written to console by default. For file logging, add Serilog configuration:
+
+```csharp
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.File("logs/alma-.txt", rollingInterval: RollingInterval.Day)
+    .CreateLogger();
+```
+
+#### Monitor Database Performance
+```sql
+-- Check slow queries
+SELECT TOP 10 
+    total_worker_time/execution_count AS avg_cpu_time,
+    total_elapsed_time/execution_count AS avg_elapsed_time,
+    total_logical_reads/execution_count AS avg_logical_reads,
+    SUBSTRING(st.text, (qs.statement_start_offset/2)+1, 
+        ((CASE qs.statement_end_offset
+            WHEN -1 THEN DATALENGTH(st.text)
+            ELSE qs.statement_end_offset
+        END - qs.statement_start_offset)/2) + 1) AS statement_text
+FROM sys.dm_exec_query_stats AS qs
+CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) AS st
+ORDER BY avg_elapsed_time DESC
+```
+
+### Security Checklist
+
+- [ ] Change default admin password
+- [ ] Update JWT secret key in production
+- [ ] Enable HTTPS with valid SSL certificate
+- [ ] Configure firewall rules for SQL Server
+- [ ] Regular database backups
+- [ ] Enable SQL Server audit logging
+- [ ] Implement rate limiting on API endpoints
+- [ ] Regular security updates for dependencies
+
+### Production Deployment Checklist
+
+- [ ] Set ASPNETCORE_ENVIRONMENT=Production
+- [ ] Update connection string for production database
+- [ ] Disable Swagger in production
+- [ ] Enable response compression
+- [ ] Configure CDN for static assets
+- [ ] Set up load balancer (if needed)
+- [ ] Configure automated backups
+- [ ] Set up monitoring/alerting
+- [ ] Configure log aggregation
+- [ ] Enable health check endpoints
+
+### Support & Resources
+
+- **Documentation**: See alma_documentation.md
+- **Database Schema**: See alma_database.sql
+- **API Reference**: Access Swagger UI at /swagger
+- **Support Email**: info@alma.com
+- **Support Phone**: 01030190140
+
+### License
+Copyright © 2024 ALMA Fashion. All rights reserved.
+
+---
+
+## Additional Configuration Files
+
+### .gitignore
+```
+## Ignore Visual Studio temporary files, build results, and
+## files generated by popular Visual Studio add-ons.
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
+
+# Database
+*.mdf
+*.ldf
+*.ndf
+
+# Connection strings (security)
+appsettings.Production.json
+appsettings.*.json
+
+# Logs
+logs/
+*.log
+
+# NuGet
+*.nupkg
+**/packages/*
+
+# Node modules (if using npm)
+node_modules/
+```
+
+### web.config (for IIS deployment)
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <location path="." inheritInChildApplications="false">
+    <system.webServer>
+      <handlers>
+        <add name="aspNetCore" path="*" verb="*" modules="AspNetCoreModuleV2" resourceType="Unspecified" />
+      </handlers>
+      <aspNetCore processPath="dotnet" 
+                  arguments=".\AlmaFashion.dll" 
+                  stdoutLogEnabled="false" 
+                  stdoutLogFile=".\logs\stdout" 
+                  hostingModel="inprocess" />
+    </system.webServer>
+  </location>
+</configuration>
+```
+
+### Health Check Endpoint
+```csharp
+// Add to Program.cs
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<ApplicationDbContext>();
+
+app.MapHealthChecks("/health");
+```

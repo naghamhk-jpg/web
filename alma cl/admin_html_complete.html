@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - ALMA</title>
+    <link rel="stylesheet" href="alma_css copy.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-wrapper">
+                <a href="index.html"><div class="logo">ALMA</div></a>
+                <div class="nav-links">
+                    <a href="admin.html" class="nav-link active">Dashboard</a>
+                    <a href="collections.html" class="nav-link">Collections</a>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn-secondary" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Dashboard -->
+    <section class="dashboard-section">
+        <div class="container">
+            <!-- Dashboard Header -->
+            <div class="dashboard-header">
+                <h1>Admin Dashboard 👑</h1>
+                <p>Welcome, <span id="userName">Admin</span></p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👗</div>
+                    <div class="stat-number">18</div>
+                    <div class="stat-label">Products</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-number">$0</div>
+                    <div class="stat-label">Revenue</div>
+                </div>
+            </div>
+
+            <!-- Admin Actions -->
+            <div class="admin-actions" style="margin:2rem 0;">
+                <button class="btn-primary" onclick="alert('Add Product feature coming soon!')">
+                    ➕ Add New Product
+                </button>
+                <button class="btn-secondary" onclick="alert('Manage Users feature coming soon!')">
+                    👥 Manage Users
+                </button>
+                <button class="btn-secondary" onclick="alert('View Reports feature coming soon!')">
+                    📊 View Reports
+                </button>
+            </div>
+
+            <!-- Orders Management Section -->
+            <div class="admin-section">
+                <h2>All Orders</h2>
+                <div id="adminOrdersContainer" class="orders-table">
+                    <!-- Orders will be loaded here by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>ALMA</h3>
+                    <p>Your destination for feminine fashion</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <a href="index.html">Home</a>
+                    <a href="collections.html">Collections</a>
+                    <a href="about.html">About</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>info@alma.com</p>
+                    <p>01030190140</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 ALMA. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="alma_js copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+ // 5. PRODUCTS CONTROLLER (Controllers/ProductsController.cs)
+// ===============================================
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using AlmaFashion.Data;
+using AlmaFashion.Models.DTOs;
+
+namespace AlmaFashion.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class ProductsController : ControllerBase
+    {
+        private readonly ApplicationDbContext _context;
+        
+        public ProductsController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+        
+        // GET: api/Products
+        [HttpGet]
+        public async Task<IActionResult> GetAllProducts()
+        {
+            var products = await _context.Products
+                .Select(p => new ProductDto
+                {
+                    ProductId = p.ProductId,
+                    Name = p.Name,
+                    Description = p.Description,
+                    Price = p.Price,
+                    Season = p.Season,
+                    ImageUrl = p.ImageUrl,
+                    StockQuantity = p.StockQuantity
+                })
+                .ToListAsync();
+            
+            return Ok(products);
+        }
+        
+        // GET: api/Products/5
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetProduct(int id)
+        {
+            var product = await _context.Products
+                .Where(p => p.ProductId == id)
+                .Select(p => new ProductDto
+                {
+                    ProductId = p.ProductId,
+                    Name = p.Name,
+                    Description = p.Description,
+                    Price = p.Price,
+                    Season = p.Season,
+                    ImageUrl = p.ImageUrl,
+                    StockQuantity = p.StockQuantity
+                })
+                .FirstOrDefaultAsync();
+            
+            if (product == null)
+                return NotFound();
+            
+            return Ok(product);
+        }
+        
+        // GET: api/Products/Season/Fall
+        [HttpGet("Season/{season}")]
+        public async Task<IActionResult> GetProductsBySeason(string season)
+        {
+            var products = await _context.Products
+                .Where(p => p.Season.ToLower() == season.ToLower())
+                .Select(p => new ProductDto
+                {
+                    ProductId = p.ProductId,
+                    Name = p.Name,
+                    Description = p.Description,
+                    Price = p.Price,
+                    Season = p.Season,
+                    ImageUrl = p.ImageUrl,
+                    StockQuantity = p.StockQuantity
+                })
+                .ToListAsync();
+            
+            return Ok(products);
+        }
+    }
+}
+

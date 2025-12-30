@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ALMA</title>
+    <link rel="stylesheet" href="alma_css copy.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-wrapper">
+                <a href="index.html"><div class="logo">ALMA</div></a>
+                <div class="nav-links">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="collections.html" class="nav-link">Collections</a>
+                    <a href="about.html" class="nav-link">About</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+                <div class="nav-buttons">
+                    <a href="login.html"><button class="btn-primary">Login</button></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login Section -->
+    <section class="auth-section">
+        <div class="container">
+            <div class="auth-container">
+                <!-- Login Form -->
+                <div id="loginForm" class="auth-form">
+                    <div class="auth-header">
+                        <h2><i class="fas fa-heart"></i> Welcome Back</h2>
+                        <p class="auth-subtitle">Sign in to your ALMA account</p>
+                    </div>
+                    
+                    <form onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label for="loginEmail">
+                                <i class="fas fa-envelope"></i> Email Address
+                            </label>
+                            <input type="email" id="loginEmail" placeholder="your@email.com" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="loginPassword">
+                                <i class="fas fa-lock"></i> Password
+                            </label>
+                            <input type="password" id="loginPassword" placeholder="••••••••" required>
+                            <div class="password-actions">
+                                <label class="remember-me">
+                                    <input type="checkbox" id="rememberMe">
+                                    <span>Remember me</span>
+                                </label>
+                                <a href="#forgot" class="forgot-password">Forgot password?</a>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary btn-full">
+                            <i class="fas fa-sign-in-alt"></i> Sign In
+                        </button>
+                    </form>
+                    
+                    <div class="auth-divider">
+                        <span>or continue with</span>
+                    </div>
+                    
+                    <div class="social-login">
+                        <button class="social-btn google-btn">
+                            <i class="fab fa-google"></i> Google
+                        </button>
+                        <button class="social-btn facebook-btn">
+                            <i class="fab fa-facebook"></i> Facebook
+                        </button>
+                    </div>
+                    
+                    <div class="auth-footer">
+                        <p>Don't have an account? <a href="#" onclick="showSignupForm()">Sign up</a></p>
+                        <p class="auth-hint">Admin login: admin@alma.com / admin123</p>
+                    </div>
+                </div>
+                
+                <!-- Signup Form (Hidden by default) -->
+                <div id="signupForm" class="auth-form hidden">
+                    <div class="auth-header">
+                        <h2><i class="fas fa-user-plus"></i> Join ALMA</h2>
+                        <p class="auth-subtitle">Create your free account</p>
+                    </div>
+                    
+                    <form onsubmit="handleSignup(event)">
+                        <div class="form-group">
+                            <label for="signupName">
+                                <i class="fas fa-user"></i> Full Name
+                            </label>
+                            <input type="text" id="signupName" placeholder="Your full name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="signupEmail">
+                                <i class="fas fa-envelope"></i> Email Address
+                            </label>
+                            <input type="email" id="signupEmail" placeholder="your@email.com" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="signupPassword">
+                                <i class="fas fa-lock"></i> Password
+                            </label>
+                            <input type="password" id="signupPassword" placeholder="••••••••" required>
+                            <div class="password-strength">
+                                <div class="strength-bar"></div>
+                                <span class="strength-text">Password strength</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="signupConfirm">
+                                <i class="fas fa-lock"></i> Confirm Password
+                            </label>
+                            <input type="password" id="signupConfirm" placeholder="••••••••" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="terms-agree">
+                                <input type="checkbox" id="agreeTerms" required>
+                                <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary btn-full">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </button>
+                    </form>
+                    
+                    <div class="auth-footer">
+                        <p>Already have an account? <a href="#" onclick="showLoginForm()">Sign in</a></p>
+                    </div>
+                </div>
+                
+                <!-- Demo Accounts -->
+                <div class="demo-accounts">
+                    <div class="demo-header">
+                        <i class="fas fa-key"></i> Demo Accounts
+                    </div>
+                    <div class="demo-grid">
+                        <div class="demo-card">
+                            <div class="demo-role">Admin Account</div>
+                            <div class="demo-info">
+                                <span>Email: admin@alma.com</span>
+                                <span>Password: admin123</span>
+                            </div>
+                            <button class="demo-btn" onclick="fillAdmin()">
+                                <i class="fas fa-user-shield"></i> Use Admin
+                            </button>
+                        </div>
+                        <div class="demo-card">
+                            <div class="demo-role">User Account</div>
+                            <div class="demo-info">
+                                <span>Email: user@example.com</span>
+                                <span>Password: user123</span>
+                            </div>
+                            <button class="demo-btn" onclick="fillUser()">
+                                <i class="fas fa-user"></i> Use User
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section class="login-benefits">
+        <div class="container">
+            <h2>Why Join ALMA?</h2>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-gem"></i>
+                    </div>
+                    <h3>Exclusive Access</h3>
+                    <p>Early access to new collections and special members-only discounts</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h3>Wishlist</h3>
+                    <p>Save your favorite items and create personalized collections</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <h3>Fast Checkout</h3>
+                    <p>Save your details for quicker purchases and order tracking</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h3>Rewards</h3>
+                    <p>Earn points on every purchase and redeem them for exclusive rewards</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>ALMA</h3>
+                    <p>Your destination for feminine fashion</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <a href="index.html">Home</a>
+                    <a href="collections.html">Collections</a>
+                    <a href="about.html">About</a>
+                    <a href="login.html">Login</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>info@alma.com</p>
+                    <p>+1 (555) 123-4567</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 ALMA. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Demo account fill functions
+        function fillAdmin() {
+            document.getElementById('loginEmail').value = 'admin@alma.com';
+            document.getElementById('loginPassword').value = 'admin123';
+            document.getElementById('loginForm').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function fillUser() {
+            document.getElementById('loginEmail').value = 'user@example.com';
+            document.getElementById('loginPassword').value = 'user123';
+            document.getElementById('loginForm').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Show/hide forms
+        function showSignupForm() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('signupForm').classList.remove('hidden');
+        }
+        
+        function showLoginForm() {
+            document.getElementById('signupForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

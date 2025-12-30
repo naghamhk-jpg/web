@@ -1,0 +1,104 @@
+// 7. WISHLIST CONTROLLER (Controllers/WishlistController.cs)
+// ===============================================
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using AlmaFashion.Data;
+using AlmaFashion.Models;
+using AlmaFashion.Models.DTOs;
+
+namespace AlmaFashion.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class WishlistController : ControllerBase
+    {
+        private readonly ApplicationDbContext _context;
+        
+        public WishlistController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+        
+        // GET: api/Wishlist
+        [HttpGet]
+        public async Task<IActionResult> GetWishlist()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            
+            if (userId == null)
+                return Unauthorized();
+            
+            var wishlist = await _context.WishlistItems
+                .Where(w => w.UserId == userId.Value)
+                .Include(w => w.Product)
+                .Select(w => new ProductDto
+                {
+                    ProductId = w.Product.ProductId,
+                    Name = w.Product.Name,
+                    Description = w.Product.Description,
+                    Price = w.Product.Price,
+                    Season = w.Product.Season,
+                    ImageUrl = w.Product.ImageUrl,
+                    StockQuantity = w.Product.StockQuantity
+                })
+                .ToListAsync();
+            
+            return Ok(wishlist);
+        }
+        
+        // POST: api/Wishlist/5
+        [HttpPost("{productId}")]
+        public async Task<IActionResult> AddToWishlist(int productId)
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            
+            if (userId == null)
+                return Unauthorized();
+            
+            // Check if product exists
+            var product = await _context.Products.FindAsync(productId);
+            if (product == null)
+                return NotFound("Product not found");
+            
+            // Check if already in wishlist
+            var exists = await _context.WishlistItems
+                .AnyAsync(w => w.UserId == userId.Value && w.ProductId == productId);
+            
+            if (exists)
+                return BadRequest("Product already in wishlist");
+            
+            var wishlistItem = new WishlistItem
+            {
+                UserId = userId.Value,
+                ProductId = productId
+            };
+            
+            _context.WishlistItems.Add(wishlistItem);
+            await _context.SaveChangesAsync();
+            
+            return Ok(new { message = "Product added to wishlist" });
+        }
+        
+        // DELETE: api/Wishlist/5
+        [HttpDelete("{productId}")]
+        public async Task<IActionResult> RemoveFromWishlist(int productId)
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            
+            if (userId == null)
+                return Unauthorized();
+            
+            var wishlistItem = await _context.WishlistItems
+                .FirstOrDefaultAsync(w => w.UserId == userId.Value && w.ProductId == productId);
+            
+            if (wishlistItem == null)
+                return NotFound();
+            
+            _context.WishlistItems.Remove(wishlistItem);
+            await _context.SaveChangesAsync();
+            
+            return Ok(new { message = "Product removed from wishlist" });
+        }
+    }
+}
+
